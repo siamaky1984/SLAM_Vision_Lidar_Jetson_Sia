@@ -16,7 +16,7 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 WS_DIR="$PROJECT_DIR/ros2_ws"
 
 # ── Defaults ──
-USE_RVIZ="false"
+USE_RVIZ="true"
 CAMERA_DEVICE="/dev/video0"
 LIDAR_SERIAL="/dev/ttyUSB0"
 LIDAR_BAUD="115200"

@@ -52,7 +52,7 @@ Visualization Manager:
       Topic:
         Value: /map
         Depth: 5
-        Durability Policy: Volatile
+        Durability Policy: Transient Local
         Reliability Policy: Reliable
       Alpha: 0.7
       Color Scheme: map
@@ -60,12 +60,12 @@ Visualization Manager:
       Update Topic:
         Value: /map_updates
 
-    # ── Odometry ──
+    # ── Odometry (GTSAM-fused) ──
     - Class: rviz_default_plugins/Odometry
       Name: Odometry
       Enabled: true
       Topic:
-        Value: /odom
+        Value: /odom_fused
         Depth: 5
         Durability Policy: Volatile
         Reliability Policy: Reliable
