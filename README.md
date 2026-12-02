@@ -398,8 +398,8 @@ ros2 launch slam_bringup slam_fusion.launch.py camera_device:=/dev/video2
 chmod +x scripts/bringup_gtsam.sh
 ./scripts/bringup_gtsam.sh
 
-# Stereo camera
-./scripts/bringup_gtsam.sh --mode stereo --left-camera /dev/video0 --right-camera /dev/video2
+# Stereo camera (single combined-frame dual-lens device, e.g. /dev/video2)
+./scripts/bringup_gtsam.sh --mode stereo --camera /dev/video2
 
 # ── OR launch directly ──
 source ros2_ws/install/setup.bash
@@ -410,14 +410,25 @@ ros2 launch slam_bringup gtsam_fusion.launch.py camera_mode:=mono use_rviz:=true
 ros2 launch slam_bringup rviz.launch.py
 ```
 
+> **Stereo hardware note:** many inexpensive USB "stereo" modules (e.g. the
+> NOVATEK ASJ ZNX_NVT module used in this project) expose only **one** real
+> v4l2 capture device that streams both eyes packed into a single frame —
+> not two independent `/dev/videoN` cameras. Run `v4l2-ctl --list-devices`
+> and `v4l2-ctl -d /dev/videoN --list-formats-ext` for each node; the real
+> capture device lists formats, the other one won't. Point `--camera` at
+> that single device — `camera_launch/stereo_camera.launch.py` captures it
+> once and a `stereo_splitter` node un-packs it into `/camera/left/image_raw`
+> and `/camera/right/image_raw`. If the split looks wrong in RViz (e.g. two
+> vertically-squashed images), pass `--split-mode top_bottom` instead of the
+> default `side_by_side`.
+
 ### Launch Arguments
 
 | Argument | Default | Description |
 |----------|---------|-------------|
 | `camera_mode` | `mono` | `mono` or `stereo` |
-| `camera_device` | `/dev/video0` | V4L2 device path (mono mode) |
-| `left_camera_device` | `/dev/video0` | Left camera device path (stereo mode) |
-| `right_camera_device` | `/dev/video2` | Right camera device path (stereo mode) |
+| `camera_device` | `/dev/video0` | V4L2 device path (mono mode, or the single combined-frame device in stereo mode) |
+| `stereo_split_mode` | `side_by_side` | `side_by_side` or `top_bottom` — how the combined stereo frame packs both eyes |
 | `vocabulary_file` | package default | Path to `ORBvoc.txt` |
 | `lidar_serial` | `/dev/ttyUSB0` | RPLIDAR serial port |
 | `lidar_baudrate` | `115200` | RPLIDAR baud rate |
@@ -544,6 +555,7 @@ sudo jetson_clocks         # Lock clocks to max frequency
 | GTSAM pipeline: no map until a few seconds in | Expected \u2014 the occupancy grid is only (re)published when the first keyframe is created, which requires at least one `/odom` message from the lidar ICP node |
 | `orbslam3 mono`/`stereo` exits immediately with a usage message | It takes vocabulary/settings paths as CLI args, not ROS parameters \u2014 pass them via the launch file's `vocabulary_file`/`settings_file` arguments, not `parameters:=` |
 | ORB-SLAM3 never publishes `/vo` | Confirm `GetTrackingState() == OK` (check `ros2 topic echo /vo`); recently-lost/lost tracking is intentionally not published |
+| Stereo mode: no image in RViz, `/camera/left`-`/right` empty | Your dual-lens camera likely only has ONE real capture device, not two — run `v4l2-ctl --list-devices` + `v4l2-ctl -d /dev/videoN --list-formats-ext` on each node and point `--camera` at the one that lists formats; the other node can't be opened as a camera at all |
 
 ### RPLIDAR udev Rule
 

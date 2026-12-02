@@ -29,15 +29,11 @@ def generate_launch_description():
 
     camera_device_arg = DeclareLaunchArgument(
         'camera_device', default_value='/dev/video0',
-        description='V4L2 video device path (mono mode)')
+        description='V4L2 video device path (mono mode, or the single combined-frame device in stereo mode)')
 
-    left_camera_device_arg = DeclareLaunchArgument(
-        'left_camera_device', default_value='/dev/video0',
-        description='V4L2 video device path for the left camera (stereo mode)')
-
-    right_camera_device_arg = DeclareLaunchArgument(
-        'right_camera_device', default_value='/dev/video2',
-        description='V4L2 video device path for the right camera (stereo mode)')
+    stereo_split_mode_arg = DeclareLaunchArgument(
+        'stereo_split_mode', default_value='side_by_side',
+        description="How the combined stereo frame packs both eyes: 'side_by_side' or 'top_bottom'")
 
     vocabulary_file_arg = DeclareLaunchArgument(
         'vocabulary_file', default_value='',
@@ -78,7 +74,7 @@ def generate_launch_description():
         condition=IfCondition(is_mono),
     )
 
-    # 2b. Stereo camera pair
+    # 2b. Stereo (combined-frame dual-lens camera, split into left/right)
     stereo_camera_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([
@@ -86,8 +82,8 @@ def generate_launch_description():
             ])
         ),
         launch_arguments={
-            'left_camera_device': LaunchConfiguration('left_camera_device'),
-            'right_camera_device': LaunchConfiguration('right_camera_device'),
+            'camera_device': LaunchConfiguration('camera_device'),
+            'split_mode': LaunchConfiguration('stereo_split_mode'),
         }.items(),
         condition=IfCondition(is_stereo),
     )
@@ -171,8 +167,7 @@ def generate_launch_description():
     return LaunchDescription([
         camera_mode_arg,
         camera_device_arg,
-        left_camera_device_arg,
-        right_camera_device_arg,
+        stereo_split_mode_arg,
         vocabulary_file_arg,
         lidar_serial_arg,
         lidar_baudrate_arg,

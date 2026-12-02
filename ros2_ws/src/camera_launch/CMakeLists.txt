@@ -14,4 +14,9 @@ install(DIRECTORY config/
   DESTINATION share/${PROJECT_NAME}/config
 )
 
+# Install the Python stereo-frame splitter (combined-frame dual-lens cameras)
+install(PROGRAMS scripts/stereo_splitter.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()

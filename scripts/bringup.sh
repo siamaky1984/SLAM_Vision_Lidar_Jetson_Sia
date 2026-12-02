@@ -54,6 +54,12 @@ else
     exit 1
 fi
 
+# ORB-SLAM3 is built standalone (not installed system-wide), so its
+# shared library isn't on the default loader path. Override ORB_SLAM3_DIR
+# if yours lives somewhere else.
+export ORB_SLAM3_DIR="${ORB_SLAM3_DIR:-$HOME/SLAM/ORB_SLAM3}"
+export LD_LIBRARY_PATH="$ORB_SLAM3_DIR/lib:${LD_LIBRARY_PATH:-}"
+
 # ── Set Cyclone DDS ──
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 

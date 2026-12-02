@@ -4,12 +4,21 @@
 # bringup_gtsam.sh – Launch the GTSAM-fused SLAM pipeline
 # (camera mono/stereo + lidar, fused by gtsam_fusion_node)
 #
+# NOTE on stereo: cheap USB "dual-lens" modules (e.g. the NOVATEK ASJ
+# ZNX_NVT module) expose only ONE real v4l2 capture device that streams
+# both eyes packed into a single frame — not two separate /dev/videoN
+# cameras. Point --camera at that single device; the pipeline splits it
+# into left/right internally. Run `v4l2-ctl --list-devices` and
+# `v4l2-ctl -d /dev/videoN --list-formats-ext` to find the real capture
+# node (the other node for these cameras reports no formats at all).
+#
 # Usage:
 #   chmod +x scripts/bringup_gtsam.sh
 #   ./scripts/bringup_gtsam.sh
 #   ./scripts/bringup_gtsam.sh --rviz
-#   ./scripts/bringup_gtsam.sh --mode stereo --left-camera /dev/video0 --right-camera /dev/video2
-#   ./scripts/bringup_gtsam.sh --mode mono --camera /dev/video2
+#   ./scripts/bringup_gtsam.sh --mode stereo --camera /dev/video2
+#   ./scripts/bringup_gtsam.sh --mode stereo --camera /dev/video2 --split-mode top_bottom
+#   ./scripts/bringup_gtsam.sh --mode mono --camera /dev/video0
 # ─────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -21,8 +30,7 @@ WS_DIR="$PROJECT_DIR/ros2_ws"
 USE_RVIZ="true"
 CAMERA_MODE="mono"
 CAMERA_DEVICE="/dev/video0"
-LEFT_CAMERA_DEVICE="/dev/video0"
-RIGHT_CAMERA_DEVICE="/dev/video2"
+STEREO_SPLIT_MODE="side_by_side"
 LIDAR_SERIAL="/dev/ttyUSB0"
 LIDAR_BAUD="115200"
 
@@ -32,13 +40,12 @@ while [[ $# -gt 0 ]]; do
         --rviz)          USE_RVIZ="true"; shift ;;
         --mode)          CAMERA_MODE="$2"; shift 2 ;;
         --camera)        CAMERA_DEVICE="$2"; shift 2 ;;
-        --left-camera)   LEFT_CAMERA_DEVICE="$2"; shift 2 ;;
-        --right-camera)  RIGHT_CAMERA_DEVICE="$2"; shift 2 ;;
+        --split-mode)    STEREO_SPLIT_MODE="$2"; shift 2 ;;
         --lidar)         LIDAR_SERIAL="$2"; shift 2 ;;
         --baud)          LIDAR_BAUD="$2"; shift 2 ;;
         -h|--help)
             echo "Usage: $0 [--rviz] [--mode mono|stereo] [--camera /dev/videoN]"
-            echo "          [--left-camera /dev/videoN] [--right-camera /dev/videoN]"
+            echo "          [--split-mode side_by_side|top_bottom]"
             echo "          [--lidar /dev/ttyUSBN] [--baud RATE]"
             exit 0 ;;
         *)
@@ -67,16 +74,20 @@ else
     exit 1
 fi
 
+# ORB-SLAM3 is built standalone (not installed system-wide), so its
+# shared library isn't on the default loader path. Override ORB_SLAM3_DIR
+# if yours lives somewhere else.
+export ORB_SLAM3_DIR="${ORB_SLAM3_DIR:-$HOME/SLAM/ORB_SLAM3}"
+export LD_LIBRARY_PATH="$ORB_SLAM3_DIR/lib:${LD_LIBRARY_PATH:-}"
+
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 
 echo "═══════════════════════════════════════════════════"
 echo "  slam_project – GTSAM Fusion Bringup"
 echo "  Camera mode : $CAMERA_MODE"
-if [ "$CAMERA_MODE" = "mono" ]; then
-    echo "  Camera      : $CAMERA_DEVICE"
-else
-    echo "  Left camera : $LEFT_CAMERA_DEVICE"
-    echo "  Right camera: $RIGHT_CAMERA_DEVICE"
+echo "  Camera      : $CAMERA_DEVICE"
+if [ "$CAMERA_MODE" = "stereo" ]; then
+    echo "  Split mode  : $STEREO_SPLIT_MODE"
 fi
 echo "  Lidar       : $LIDAR_SERIAL @ $LIDAR_BAUD"
 echo "  RViz        : $USE_RVIZ"
@@ -87,8 +98,7 @@ echo ""
 ros2 launch slam_bringup gtsam_fusion.launch.py \
     camera_mode:="$CAMERA_MODE" \
     camera_device:="$CAMERA_DEVICE" \
-    left_camera_device:="$LEFT_CAMERA_DEVICE" \
-    right_camera_device:="$RIGHT_CAMERA_DEVICE" \
+    stereo_split_mode:="$STEREO_SPLIT_MODE" \
     lidar_serial:="$LIDAR_SERIAL" \
     lidar_baudrate:="$LIDAR_BAUD" \
     use_rviz:="$USE_RVIZ"
