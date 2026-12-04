@@ -4,13 +4,24 @@
 # bringup_gtsam.sh – Launch the GTSAM-fused SLAM pipeline
 # (camera mono/stereo + lidar, fused by gtsam_fusion_node)
 #
-# NOTE on stereo: cheap USB "dual-lens" modules (e.g. the NOVATEK ASJ
-# ZNX_NVT module) expose only ONE real v4l2 capture device that streams
-# both eyes packed into a single frame — not two separate /dev/videoN
-# cameras. Point --camera at that single device; the pipeline splits it
-# into left/right internally. Run `v4l2-ctl --list-devices` and
-# `v4l2-ctl -d /dev/videoN --list-formats-ext` to find the real capture
-# node (the other node for these cameras reports no formats at all).
+# NOTE on stereo: many cheap USB "dual-lens" modules (e.g. the NOVATEK
+# ASJ ZNX_NVT used here) expose only ONE real v4l2 capture device that
+# streams both eyes packed into a single frame — not two separate
+# /dev/videoN cameras. Point --camera at that single device; the pipeline
+# splits it internally into /camera/left/image_raw and
+# /camera/right/image_raw.
+#
+# Expected behavior:
+#   - mono mode publishes /camera/image_raw and RViz should show that image.
+#   - stereo mode publishes /camera/left/image_raw and /camera/right/image_raw.
+#   - the split feed is usually noisy/soft compared with a proper calibrated
+#     stereo rig; this is normal for these cheap USB modules.
+#   - RViz's native stereo rendering is not supported on many systems, so the
+#     project uses side-by-side Image displays instead of true 3D stereo.
+#
+# Run `v4l2-ctl --list-devices` and `v4l2-ctl -d /dev/videoN
+# --list-formats-ext` to find the real capture node (the other node for these
+# cameras often reports no formats at all).
 #
 # Usage:
 #   chmod +x scripts/bringup_gtsam.sh

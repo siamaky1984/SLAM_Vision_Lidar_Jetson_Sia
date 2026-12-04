@@ -39,9 +39,10 @@ def generate_launch_description():
         namespace='camera',
         parameters=[{
             'video_device': LaunchConfiguration('camera_device'),
-            'image_size': [1280, 720],
+            'image_size': [1280, 1040],
+            # 'image_size': [640, 642],
             'time_per_frame': [1, 30],
-            'pixel_format': 'MJPG',
+            'pixel_format': 'YUYV',
         }],
         remappings=[
             ('image_raw', '/camera/combined/image_raw'),

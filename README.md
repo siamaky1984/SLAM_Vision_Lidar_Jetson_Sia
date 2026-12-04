@@ -418,9 +418,18 @@ ros2 launch slam_bringup rviz.launch.py
 > capture device lists formats, the other one won't. Point `--camera` at
 > that single device — `camera_launch/stereo_camera.launch.py` captures it
 > once and a `stereo_splitter` node un-packs it into `/camera/left/image_raw`
-> and `/camera/right/image_raw`. If the split looks wrong in RViz (e.g. two
-> vertically-squashed images), pass `--split-mode top_bottom` instead of the
-> default `side_by_side`.
+> and `/camera/right/image_raw`.
+>
+> **Expected camera behavior:** the split feed is usually noisy, soft, or
+> imperfect compared with a properly calibrated stereo rig. This is normal
+> for these cheap USB modules and does not mean the camera is broken. The
+> default `gtsam_fusion.launch.py` workflow treats the two streams as two
+> image displays instead of using RViz's native 3D stereo rendering, because
+> many machines report `Stereo is NOT SUPPORTED` even when the raw camera
+> stream is valid.
+>
+> If the left/right images appear squashed or mirrored, try `--split-mode`
+> `top_bottom` instead of the default `side_by_side`.
 
 ### Launch Arguments
 
@@ -453,18 +462,31 @@ Records: `/camera/image_raw`, `/camera/camera_info`, `/scan`, `/odom`, `/tf`, `/
 
 ## RViz Visualization
 
-An example RViz config is at `ros2_ws/src/slam_bringup/rviz/slam_default.rviz`.
+The project includes separate RViz layouts for each camera mode:
 
-Displays included:
+- `ros2_ws/src/slam_bringup/rviz/mono_camera.rviz` – mono mode, shows `/camera/image_raw`
+- `ros2_ws/src/slam_bringup/rviz/stereo_camera.rviz` – stereo mode, shows `/camera/left/image_raw`
+  and `/camera/right/image_raw`
+
+The launcher selects the correct config automatically when you run
+`ros2 launch slam_bringup rviz.launch.py camera_mode:=mono` or
+`camera_mode:=stereo`.
+
+Common displays included:
 - **TF** – all frames
 - **LaserScan** – `/scan`
-- **Image** – `/camera/image_raw`
+- **Image** – `/camera/image_raw` in mono mode, or both left/right images in stereo mode
 - **Map** – `/map` (OccupancyGrid — from RTAB-Map on the legacy pipeline, or from
   `gtsam_fusion_node` on the new pipeline; note the latter publishes with
   `transient_local` QoS, so the Map display's Durability Policy must be set to
   `Transient Local`, not `Volatile`)
 - **Odometry** – `/odom_fused` (GTSAM-fused pose; `/odom` on the legacy pipeline
   is lidar-ICP-only)
+
+> **Important:** the project does not rely on RViz's native stereo rendering for
+> the Novatek camera. On many systems RViz reports `Stereo is NOT SUPPORTED`, but
+> the left/right image displays still work and are the recommended way to view the
+> camera feed in stereo mode.
 
 ---
 

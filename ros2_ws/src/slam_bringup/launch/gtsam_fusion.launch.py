@@ -161,6 +161,9 @@ def generate_launch_description():
                 FindPackageShare('slam_bringup'), 'launch', 'rviz.launch.py'
             ])
         ),
+        launch_arguments={
+            'camera_mode': LaunchConfiguration('camera_mode'),
+        }.items(),
         condition=IfCondition(LaunchConfiguration('use_rviz')),
     )
 
