@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!-- MIT License – see LICENSE in repo root -->
+<package format="3">
+  <name>gtsam_fusion</name>
+  <version>0.1.0</version>
+  <description>
+    GTSAM iSAM2 pose-graph fusion backend that combines lidar ICP odometry
+    with monocular or stereo ORB-SLAM3 visual odometry, with geometric
+    loop closure and occupancy-grid mapping.
+  </description>
+  <maintainer email="dev@example.com">slam_project</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>gtsam</depend>
+  <depend>eigen</depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

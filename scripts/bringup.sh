@@ -16,7 +16,7 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 WS_DIR="$PROJECT_DIR/ros2_ws"
 
 # ── Defaults ──
-USE_RVIZ="false"
+USE_RVIZ="true"
 CAMERA_DEVICE="/dev/video0"
 LIDAR_SERIAL="/dev/ttyUSB0"
 LIDAR_BAUD="115200"
@@ -53,6 +53,12 @@ else
     echo "[ERROR] Workspace not built. Run ./scripts/build_and_flash.sh first."
     exit 1
 fi
+
+# ORB-SLAM3 is built standalone (not installed system-wide), so its
+# shared library isn't on the default loader path. Override ORB_SLAM3_DIR
+# if yours lives somewhere else.
+export ORB_SLAM3_DIR="${ORB_SLAM3_DIR:-$HOME/SLAM/ORB_SLAM3}"
+export LD_LIBRARY_PATH="$ORB_SLAM3_DIR/lib:${LD_LIBRARY_PATH:-}"
 
 # ── Set Cyclone DDS ──
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp

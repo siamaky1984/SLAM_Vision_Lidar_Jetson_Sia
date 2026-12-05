@@ -1,0 +1,38 @@
+# MIT License – see LICENSE in repo root
+gtsam_fusion_node:
+  ros__parameters:
+    base_frame: "base_link"
+    odom_frame: "odom"
+    map_frame: "map"
+
+    lidar_odom_topic: "/odom"
+    visual_odom_topic: "/vo"
+    scan_topic: "/scan"
+
+    # ── Keyframing ──
+    keyframe_distance: 0.2        # metres travelled (lidar odom) before a new keyframe
+    keyframe_angle: 0.2           # radians rotated before a new keyframe
+    keyframe_max_period: 1.0      # seconds, forces a keyframe even if stationary
+    visual_odom_timeout: 0.5      # seconds; if /vo is older than this, skip the visual factor
+
+    # ── Noise models (sigma, metres / radians) ──
+    lidar_sigma_xy: 0.05
+    lidar_sigma_yaw: 0.03
+    visual_sigma_xy: 0.08
+    visual_sigma_yaw: 0.05
+    prior_sigma_xy: 0.001
+    prior_sigma_yaw: 0.001
+    loop_closure_sigma_xy: 0.1
+    loop_closure_sigma_yaw: 0.05
+
+    # ── Loop closure (geometric, via 2D scan matching) ──
+    loop_closure_search_radius: 1.0     # metres
+    loop_closure_min_index_gap: 20      # keyframes
+    loop_closure_fitness_threshold: 0.02  # mean squared ICP residual (m^2)
+    icp_max_iterations: 30
+    icp_max_correspondence_distance: 0.3
+
+    # ── Occupancy grid ──
+    map_resolution: 0.05
+    map_width_m: 60.0
+    map_height_m: 60.0

@@ -17,9 +17,9 @@ def generate_launch_description():
         executable='static_transform_publisher',
         name='base_to_camera_tf',
         arguments=[
-            '--x',     '0.05',
+            '--x',     '0.1',
             '--y',     '0.0',
-            '--z',     '0.10',
+            '--z',     '0.02',
             '--roll',  '0.0',
             '--pitch', '0.0',
             '--yaw',   '0.0',

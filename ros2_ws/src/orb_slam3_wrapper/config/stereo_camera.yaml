@@ -1,0 +1,112 @@
+%YAML:1.0
+# MIT License – see LICENSE in repo root
+# ─────────────────────────────────────────────────────────────
+# ORB-SLAM3 stereo camera settings (native ORB_SLAM3 format).
+#
+# IMPORTANT: this file is read by the ORB_SLAM3::System constructor via
+# cv::FileStorage, NOT via ROS 2 parameters. Recalibrate Camera1/Camera2
+# intrinsics and Stereo.* baseline/rectification for your actual rig.
+#
+# doRectify (the 3rd CLI arg to the "stereo" executable) controls whether
+# the LEFT.*/RIGHT.* rectification maps below are applied. Set it to
+# "false" if your stereo pair is already hardware-rectified.
+# ─────────────────────────────────────────────────────────────
+
+File.version: "1.0"
+
+Camera.type: "PinHole"
+
+# ── Left camera intrinsics (placeholder – recalibrate!) ──
+Camera1.fx: 500.0
+Camera1.fy: 500.0
+Camera1.cx: 320.0
+Camera1.cy: 240.0
+Camera1.k1: 0.0
+Camera1.k2: 0.0
+Camera1.p1: 0.0
+Camera1.p2: 0.0
+
+# ── Right camera intrinsics (placeholder – recalibrate!) ──
+Camera2.fx: 500.0
+Camera2.fy: 500.0
+Camera2.cx: 320.0
+Camera2.cy: 240.0
+Camera2.k1: 0.0
+Camera2.k2: 0.0
+Camera2.p1: 0.0
+Camera2.p2: 0.0
+
+Camera.width: 640
+Camera.height: 480
+Camera.fps: 15
+Camera.RGB: 1
+
+# ── Stereo baseline (metres) × fx, and max valid depth in baseline units ──
+Stereo.b: 0.075
+Stereo.ThDepth: 40.0
+
+# ── Rectification (only used when doRectify=true at launch) ──
+LEFT.height: 480
+LEFT.width: 640
+LEFT.K: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [500.0, 0.0, 320.0, 0.0, 500.0, 240.0, 0.0, 0.0, 1.0]
+LEFT.D: !!opencv-matrix
+   rows: 1
+   cols: 5
+   dt: d
+   data: [0.0, 0.0, 0.0, 0.0, 0.0]
+LEFT.R: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+LEFT.P: !!opencv-matrix
+   rows: 3
+   cols: 4
+   dt: d
+   data: [500.0, 0.0, 320.0, 0.0, 0.0, 500.0, 240.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+
+RIGHT.height: 480
+RIGHT.width: 640
+RIGHT.K: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [500.0, 0.0, 320.0, 0.0, 500.0, 240.0, 0.0, 0.0, 1.0]
+RIGHT.D: !!opencv-matrix
+   rows: 1
+   cols: 5
+   dt: d
+   data: [0.0, 0.0, 0.0, 0.0, 0.0]
+RIGHT.R: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+RIGHT.P: !!opencv-matrix
+   rows: 3
+   cols: 4
+   dt: d
+   data: [500.0, 0.0, 320.0, -37.5, 0.0, 500.0, 240.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+
+# ── ORB feature extraction ──
+ORBextractor.nFeatures: 1200
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 20
+ORBextractor.minThFAST: 7
+
+# ── Viewer (Pangolin) ──
+Viewer.KeyFrameSize: 0.05
+Viewer.KeyFrameLineWidth: 1.0
+Viewer.GraphLineWidth: 0.9
+Viewer.PointSize: 2.0
+Viewer.CameraSize: 0.08
+Viewer.CameraLineWidth: 3.0
+Viewer.ViewpointX: 0.0
+Viewer.ViewpointY: -0.7
+Viewer.ViewpointZ: -1.8
+Viewer.ViewpointF: 500.0
