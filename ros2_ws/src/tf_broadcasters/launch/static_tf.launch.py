@@ -19,7 +19,7 @@ def generate_launch_description():
         arguments=[
             '--x',     '0.1',
             '--y',     '0.0',
-            '--z',     '0.02',
+            '--z',     '-0.05',
             '--roll',  '0.0',
             '--pitch', '0.0',
             '--yaw',   '0.0',
@@ -36,7 +36,7 @@ def generate_launch_description():
         executable='static_transform_publisher',
         name='base_to_laser_tf',
         arguments=[
-            '--x',     '-0.03',
+            '--x',     '-0.05',
             '--y',     '0.0',
             '--z',     '0.12',
             '--roll',  '0.0',

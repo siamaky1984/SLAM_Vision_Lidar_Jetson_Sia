@@ -527,6 +527,13 @@ map
            ├── camera_link   (static TF)
            └── laser          (static TF)
 ```
+![TF tree](/images/frames.png)
+
+
+---
+## RVIZ Results
+![RVIZ view](/images/rviz_gtsam.png)
+
 
 ---
 
