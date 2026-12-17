@@ -1,0 +1,15 @@
+/camera/combined:
+  ros__parameters:
+    video_device: "/dev/video0"
+
+    image_size:
+      - 1280
+      - 1040
+
+    time_per_frame:
+      - 1
+      - 30
+
+    pixel_format: "YUYV"
+
+    camera_info_url: "file:///home/sia/.ros/camera_info/asj_znx_nvt.yaml"

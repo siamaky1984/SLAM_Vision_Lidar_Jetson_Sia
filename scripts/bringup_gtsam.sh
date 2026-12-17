@@ -40,10 +40,14 @@ WS_DIR="$PROJECT_DIR/ros2_ws"
 # ── Defaults ──
 USE_RVIZ="true"
 CAMERA_MODE="mono"
-CAMERA_DEVICE="/dev/video0"
 STEREO_SPLIT_MODE="side_by_side"
 LIDAR_SERIAL="/dev/ttyUSB0"
 LIDAR_BAUD="115200"
+
+# Real hardware mapping on this machine:
+#   mono webcam (EMeet C960) -> /dev/video2
+#   stereo ASJ ZNX_NVT -> /dev/video0
+CAMERA_DEVICE="/dev/video2"
 
 # ── Parse arguments ──
 while [[ $# -gt 0 ]]; do
@@ -67,6 +71,15 @@ done
 if [[ "$CAMERA_MODE" != "mono" && "$CAMERA_MODE" != "stereo" ]]; then
     echo "[ERROR] --mode must be 'mono' or 'stereo' (got: $CAMERA_MODE)"
     exit 1
+fi
+
+# Set a mode-aware default device so plain `./bringup_gtsam.sh` launches the
+# correct camera for the selected mode instead of accidentally targeting the
+# wrong hardware.
+if [[ "$CAMERA_MODE" == "mono" ]]; then
+    CAMERA_DEVICE="/dev/video2"
+else
+    CAMERA_DEVICE="/dev/video0"
 fi
 
 # ── Source ROS 2 + workspace ──

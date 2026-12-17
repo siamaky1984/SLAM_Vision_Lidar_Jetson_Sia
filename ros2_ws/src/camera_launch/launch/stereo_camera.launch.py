@@ -13,6 +13,9 @@ Publishes:
   /camera/left/image_raw, /camera/right/image_raw
 """
 
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
@@ -20,10 +23,13 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
+    pkg_share = get_package_share_directory('camera_launch')
+    config_file = os.path.join(pkg_share, 'config', 'camera_stereo.yaml')
+
     camera_device_arg = DeclareLaunchArgument(
         'camera_device',
-        default_value='/dev/video2',
-        description='V4L2 video device path for the combined-frame dual-lens camera',
+        default_value='/dev/video0',
+        description='V4L2 video device path for the combined-frame dual-lens ASJ stereo camera',
     )
 
     split_mode_arg = DeclareLaunchArgument(
@@ -37,13 +43,12 @@ def generate_launch_description():
         executable='v4l2_camera_node',
         name='combined',
         namespace='camera',
-        parameters=[{
-            'video_device': LaunchConfiguration('camera_device'),
-            'image_size': [1280, 1040],
-            # 'image_size': [640, 642],
-            'time_per_frame': [1, 30],
-            'pixel_format': 'YUYV',
-        }],
+        parameters=[
+            config_file,
+            {
+                'video_device': LaunchConfiguration('camera_device'),
+            },
+        ],
         remappings=[
             ('image_raw', '/camera/combined/image_raw'),
             ('camera_info', '/camera/combined/camera_info'),

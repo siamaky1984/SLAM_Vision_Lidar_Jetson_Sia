@@ -28,8 +28,8 @@ def generate_launch_description():
         description="Camera mode: 'mono' or 'stereo'")
 
     camera_device_arg = DeclareLaunchArgument(
-        'camera_device', default_value='/dev/video0',
-        description='V4L2 video device path (mono mode, or the single combined-frame device in stereo mode)')
+        'camera_device', default_value='/dev/video2',
+        description='V4L2 video device path. Default is the mono EMeet C960 webcam (/dev/video2). Use /dev/video0 for the ASJ stereo module.')
 
     stereo_split_mode_arg = DeclareLaunchArgument(
         'stereo_split_mode', default_value='side_by_side',
@@ -53,6 +53,9 @@ def generate_launch_description():
 
     is_mono = PythonExpression(["'", LaunchConfiguration('camera_mode'), "' == 'mono'"])
     is_stereo = PythonExpression(["'", LaunchConfiguration('camera_mode'), "' == 'stereo'"])
+    camera_device_value = PythonExpression([
+        "( '", LaunchConfiguration('camera_device'), "' if '", LaunchConfiguration('camera_device'), "' != 'auto' else '/dev/video2' if '", LaunchConfiguration('camera_mode'), "' == 'mono' else '/dev/video0' )"
+    ])
 
     # 1. Static TF (base_link → camera_link, base_link → laser)
     static_tf_launch = IncludeLaunchDescription(
@@ -70,7 +73,9 @@ def generate_launch_description():
                 FindPackageShare('camera_launch'), 'launch', 'camera.launch.py'
             ])
         ),
-        launch_arguments={'camera_device': LaunchConfiguration('camera_device')}.items(),
+        launch_arguments={
+            'camera_device': camera_device_value,
+        }.items(),
         condition=IfCondition(is_mono),
     )
 
@@ -82,7 +87,7 @@ def generate_launch_description():
             ])
         ),
         launch_arguments={
-            'camera_device': LaunchConfiguration('camera_device'),
+            'camera_device': camera_device_value,
             'split_mode': LaunchConfiguration('stereo_split_mode'),
         }.items(),
         condition=IfCondition(is_stereo),

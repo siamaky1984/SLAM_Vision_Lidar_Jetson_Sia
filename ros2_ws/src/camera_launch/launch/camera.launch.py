@@ -11,12 +11,12 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     pkg_share = get_package_share_directory('camera_launch')
-    config_file = os.path.join(pkg_share, 'config', 'camera.yaml')
+    config_file = os.path.join(pkg_share, 'config', 'camera_mono.yaml')
 
     camera_device_arg = DeclareLaunchArgument(
         'camera_device',
-        default_value='/dev/video0',
-        description='V4L2 video device path',
+        default_value='/dev/video2',
+        description='V4L2 mono camera device path (typically the EMeet C960 webcam)',
     )
 
     v4l2_camera_node = Node(

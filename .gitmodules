@@ -5,7 +5,7 @@
 
 [submodule "ros2_ws/src/rplidar_ros"]
 	path = ros2_ws/src/rplidar_ros
-	url  = https://github.com/Slamtec/rplidar_ros.git
+	url = https://github.com/Slamtec/rplidar_ros.git
 	branch = ros2
 
 [submodule "ros2_ws/src/orb_slam3_ros2"]
