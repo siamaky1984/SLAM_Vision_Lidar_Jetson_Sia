@@ -226,7 +226,8 @@ slam_project/
         │   ├── package.xml / CMakeLists.txt
         │   ├── launch/camera.launch.py
         │   ├── launch/stereo_camera.launch.py
-        │   └── config/camera.yaml
+        │   ├── config/camera_mono.yaml
+        │   └── config/camera_stereo.yaml
         ├── rplidar_launch/           # rplidar driver launch + config
         │   ├── package.xml / CMakeLists.txt
         │   ├── launch/rplidar.launch.py
@@ -268,6 +269,38 @@ slam_project/
 
 ---
 
+## Submodules and External Dependencies
+
+This repository uses Git submodules for the two upstream packages that are not vendored in the main project tree:
+
+- `ros2_ws/src/orb_slam3_ros2` → `https://github.com/zang09/ORB_SLAM3_ROS2.git` (`branch: humble`)
+- `ros2_ws/src/rplidar_ros` → `https://github.com/Slamtec/rplidar_ros.git` (`branch: ros2`)
+
+These must be initialized on every machine before building the workspace.
+
+```bash
+# Fresh clone with submodules included
+git clone --recurse-submodules https://github.com/<your-user>/slam_project.git
+cd slam_project
+
+# Existing clone that was created without --recurse-submodules
+git submodule sync --init --recursive
+
+# Verify that both submodules are present and pinned to the expected commits
+git submodule status
+```
+
+If a submodule is missing or the repo shows a stale state, initialize it explicitly:
+
+```bash
+git submodule add -b humble https://github.com/zang09/ORB_SLAM3_ROS2.git ros2_ws/src/orb_slam3_ros2
+git submodule add -b ros2 https://github.com/Slamtec/rplidar_ros.git ros2_ws/src/rplidar_ros
+```
+
+Do not commit generated folders such as `build/`, `install/`, `log/`, or bag/frame outputs. Keep the repo reproducible by committing only the source files and the submodule metadata in `.gitmodules`.
+
+---
+
 ## Initial Setup
 
 ```bash
@@ -276,7 +309,7 @@ git clone --recurse-submodules https://github.com/<your-user>/slam_project.git
 cd slam_project
 
 # If you already cloned without --recurse-submodules:
-git submodule update --init --recursive
+git submodule sync --init --recursive
 
 # Source ROS 2
 source /opt/ros/humble/setup.bash
@@ -398,13 +431,17 @@ ros2 launch slam_bringup slam_fusion.launch.py camera_device:=/dev/video2
 chmod +x scripts/bringup_gtsam.sh
 ./scripts/bringup_gtsam.sh
 
-# Stereo camera (single combined-frame dual-lens device, e.g. /dev/video2)
-./scripts/bringup_gtsam.sh --mode stereo --camera /dev/video2
+# Mono webcam (EMeet C960): /dev/video2
+ros2 launch camera_launch camera.launch.py camera_device:=/dev/video2
+
+# Stereo ASJ dual-lens module (single combined-frame device): /dev/video0
+ros2 launch camera_launch stereo_camera.launch.py camera_device:=/dev/video0 split_mode:=top_bottom
 
 # ── OR launch directly ──
 source ros2_ws/install/setup.bash
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-ros2 launch slam_bringup gtsam_fusion.launch.py camera_mode:=mono use_rviz:=true
+ros2 launch slam_bringup gtsam_fusion.launch.py camera_mode:=mono camera_device:=/dev/video2 use_rviz:=true
+ros2 launch slam_bringup gtsam_fusion.launch.py camera_mode:=stereo camera_device:=/dev/video0 use_rviz:=true
 
 # Terminal 2 – RViz
 ros2 launch slam_bringup rviz.launch.py
@@ -415,10 +452,13 @@ ros2 launch slam_bringup rviz.launch.py
 > v4l2 capture device that streams both eyes packed into a single frame —
 > not two independent `/dev/videoN` cameras. Run `v4l2-ctl --list-devices`
 > and `v4l2-ctl -d /dev/videoN --list-formats-ext` for each node; the real
-> capture device lists formats, the other one won't. Point `--camera` at
-> that single device — `camera_launch/stereo_camera.launch.py` captures it
-> once and a `stereo_splitter` node un-packs it into `/camera/left/image_raw`
-> and `/camera/right/image_raw`.
+> capture device lists formats, the other one won't. In this project the mono
+> webcam is typically `/dev/video2`, while the stereo ASJ module is typically
+> `/dev/video0`.
+>
+> Point the stereo launch at the ASJ device — `camera_launch/stereo_camera.launch.py`
+> captures it once and a `stereo_splitter` node un-packs it into
+> `/camera/left/image_raw` and `/camera/right/image_raw`.
 >
 > **Expected camera behavior:** the split feed is usually noisy, soft, or
 > imperfect compared with a properly calibrated stereo rig. This is normal
@@ -436,7 +476,7 @@ ros2 launch slam_bringup rviz.launch.py
 | Argument | Default | Description |
 |----------|---------|-------------|
 | `camera_mode` | `mono` | `mono` or `stereo` |
-| `camera_device` | `/dev/video0` | V4L2 device path (mono mode, or the single combined-frame device in stereo mode) |
+| `camera_device` | `/dev/video2` for mono, `/dev/video0` for stereo | V4L2 device path for the active camera mode |
 | `stereo_split_mode` | `side_by_side` | `side_by_side` or `top_bottom` — how the combined stereo frame packs both eyes |
 | `vocabulary_file` | package default | Path to `ORBvoc.txt` |
 | `lidar_serial` | `/dev/ttyUSB0` | RPLIDAR serial port |
@@ -527,13 +567,6 @@ map
            ├── camera_link   (static TF)
            └── laser          (static TF)
 ```
-![TF tree](/images/frames.png)
-
-
----
-## RVIZ Results
-![RVIZ view](/images/rviz_gtsam.png)
-
 
 ---
 

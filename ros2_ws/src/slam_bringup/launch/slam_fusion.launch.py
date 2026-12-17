@@ -19,8 +19,8 @@ def generate_launch_description():
 
     # ── Launch arguments ──
     camera_device_arg = DeclareLaunchArgument(
-        'camera_device', default_value='/dev/video0',
-        description='V4L2 video device path')
+        'camera_device', default_value='/dev/video2',
+        description='V4L2 video device path for the default mono webcam setup')
 
     lidar_serial_arg = DeclareLaunchArgument(
         'lidar_serial', default_value='/dev/ttyUSB0',
